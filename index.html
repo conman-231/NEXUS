@@ -213,7 +213,12 @@ function listen() {
 
   recognition.start();
 }
-</script>
+</script> function speak(text) {
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "ru-RU";
+  speechSynthesis.cancel();
+  speechSynthesis.speak(speech);
+}
 
 </body>
 </html>
