@@ -116,9 +116,10 @@ h1 {
 #message {
   margin-top: 25px;
   color: #c6baff;
-  min-height: 40px;
+  min-height: 48px;
   font-size: 14px;
   line-height: 1.5;
+  max-width: 340px;
 }
 
 button {
@@ -141,8 +142,8 @@ button.secondary {
   border-color: #39345e;
 }
 
-button:active {
-  transform: scale(0.98);
+button:disabled {
+  opacity: 0.6;
 }
 
 footer {
@@ -164,7 +165,6 @@ footer {
 
 <main>
   <div class="orb"></div>
-
   <h1>NEXUS</h1>
   <div class="subtitle">YOUR PERSONAL AI</div>
 
@@ -174,7 +174,7 @@ footer {
   <button class="secondary" id="listenButton">ГОЛОСОВОЕ УПРАВЛЕНИЕ</button>
 </main>
 
-<footer>LIQUID CORE · VERSION 2.1</footer>
+<footer>LIQUID CORE · VERSION 2.2</footer>
 </div>
 
 <script>
@@ -184,9 +184,26 @@ const message = document.getElementById("message");
 const activateButton = document.getElementById("activateButton");
 const listenButton = document.getElementById("listenButton");
 
+const SpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
+
+let recognition = null;
+let listening = false;
+
+function getRussianVoice() {
+  const voices = window.speechSynthesis.getVoices();
+
+  return voices.find(v =>
+    v.lang.toLowerCase().startsWith("ru") &&
+    /female|жен/i.test(v.name)
+  ) || voices.find(v =>
+    v.lang.toLowerCase().startsWith("ru")
+  );
+}
+
 function speak(text) {
   if (!("speechSynthesis" in window)) {
-    message.textContent = "Озвучивание не поддерживается браузером";
+    message.textContent = "Голосовой движок недоступен";
     return;
   }
 
@@ -198,14 +215,8 @@ function speak(text) {
   utterance.pitch = 1.08;
   utterance.volume = 1;
 
-  const voices = window.speechSynthesis.getVoices();
-  const russianVoice = voices.find(voice =>
-    voice.lang.toLowerCase().startsWith("ru")
-  );
-
-  if (russianVoice) {
-    utterance.voice = russianVoice;
-  }
+  const voice = getRussianVoice();
+  if (voice) utterance.voice = voice;
 
   window.speechSynthesis.speak(utterance);
 }
@@ -217,45 +228,99 @@ function activate() {
 }
 
 function listen() {
-  const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
-
   if (!SpeechRecognition) {
     message.textContent =
-      "Распознавание речи не поддерживается. Попробуй Chrome.";
+      "Этот браузер не поддерживает распознавание речи.";
     return;
   }
 
-  const recognition = new SpeechRecognition();
-  recognition.lang = "ru-RU";
-  recognition.interimResults = false;
-  recognition.maxAlternatives = 1;
+  if (listening) {
+    if (recognition) recognition.stop();
+    return;
+  }
 
-  message.textContent = "Слушаю тебя...";
+  recognition = new SpeechRecognition();
+
+  recognition.lang = "ru-RU";
+  recognition.continuous = false;
+  recognition.interimResults = true;
+  recognition.maxAlternatives = 3;
+
+  listening = true;
+  listenButton.textContent = "ОСТАНОВИТЬ";
+  message.textContent = "Запускаю микрофон...";
+
+  recognition.onstart = function() {
+    message.textContent = "Слушаю тебя... Говори.";
+  };
+
+  recognition.onaudiostart = function() {
+    message.textContent = "Микрофон активен. Я слушаю...";
+  };
+
+  recognition.onspeechstart = function() {
+    message.textContent = "Распознаю твою речь...";
+  };
 
   recognition.onresult = function(event) {
-    const transcript = event.results[0][0].transcript;
-    message.textContent = "Я услышал: " + transcript;
-    speak("Я услышал: " + transcript);
+    let finalText = "";
+    let interimText = "";
+
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const result = event.results[i];
+      if (result.isFinal) {
+        finalText += result[0].transcript;
+      } else {
+        interimText += result[0].transcript;
+      }
+    }
+
+    if (finalText.trim()) {
+      message.textContent = "Я услышал: " + finalText.trim();
+      speak("Я услышал: " + finalText.trim());
+    } else if (interimText.trim()) {
+      message.textContent = "Слышу: " + interimText.trim();
+    }
+  };
+
+  recognition.onnomatch = function() {
+    message.textContent = "Не удалось разобрать слова. Попробуй ещё раз.";
   };
 
   recognition.onerror = function(event) {
+    const errors = {
+      "not-allowed": "Нет доступа к микрофону. Проверь разрешения Chrome.",
+      "no-speech": "Я не услышал речь. Говори немного громче.",
+      "network": "Ошибка сетевого распознавания речи. Проверь интернет.",
+      "audio-capture": "Не удалось получить звук с микрофона.",
+      "service-not-allowed": "Служба распознавания речи недоступна.",
+      "aborted": "Прослушивание остановлено."
+    };
+
     message.textContent =
-      event.error === "not-allowed"
-        ? "Разреши доступ к микрофону в браузере."
-        : "Не удалось распознать речь. Попробуй ещё раз.";
+      errors[event.error] || "Ошибка распознавания: " + event.error;
   };
 
   recognition.onend = function() {
-    if (message.textContent === "Слушаю тебя...") {
-      message.textContent = "Я не услышал речь. Попробуй ещё раз.";
+    listening = false;
+    listenButton.textContent = "ГОЛОСОВОЕ УПРАВЛЕНИЕ";
+
+    if (
+      message.textContent === "Слушаю тебя... Говори." ||
+      message.textContent === "Микрофон активен. Я слушаю..." ||
+      message.textContent === "Распознаю твою речь..."
+    ) {
+      message.textContent = "Речь не распознана. Попробуй ещё раз.";
     }
+
+    recognition = null;
   };
 
   try {
     recognition.start();
   } catch (error) {
+    listening = false;
+    listenButton.textContent = "ГОЛОСОВОЕ УПРАВЛЕНИЕ";
     message.textContent = "Не удалось запустить микрофон. Попробуй ещё раз.";
   }
 }
@@ -263,6 +328,12 @@ function listen() {
 activateButton.addEventListener("click", activate);
 listenButton.addEventListener("click", listen);
 
+if ("speechSynthesis" in window) {
+  window.speechSynthesis.getVoices();
+  window.speechSynthesis.onvoiceschanged = function() {
+    window.speechSynthesis.getVoices();
+  };
+}
 </script>
 </body>
 </html>
