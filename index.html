@@ -1,95 +1,219 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#070912">
+<meta name="theme-color" content="#080817">
 <title>NEXUS AI</title>
+
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#070912;color:#eaf2ff;
- font-family:Arial,sans-serif;min-height:100vh;
- display:flex;flex-direction:column;align-items:center;
+* {
+  box-sizing: border-box;
 }
-header{width:100%;padding:24px;font-size:25px;
- letter-spacing:5px;color:#8ccfff}
-main{width:100%;max-width:600px;padding:20px;
- display:flex;flex-direction:column;align-items:center}
-.core{
- width:220px;height:220px;border-radius:50%;
- margin:55px auto 35px;
- background:radial-gradient(circle at 35% 30%,
- #e8ffff,#56baff 15%,#4054e8 40%,#11152e 70%);
- box-shadow:0 0 35px #318bff,0 0 90px #1744a8;
- animation:pulse 4s ease-in-out infinite;
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 50% 40%, #17133b 0%, #09091b 48%, #05050c 100%);
+  color: white;
+  font-family: Arial, sans-serif;
+  overflow-x: hidden;
 }
-@keyframes pulse{
- 0%,100%{transform:scale(.92);filter:hue-rotate(0deg)}
- 50%{transform:scale(1.08);filter:hue-rotate(35deg)}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 35px 22px;
 }
-.status{color:#75bfff;letter-spacing:3px;
- font-size:13px;margin-bottom:25px}
-button{
- border:1px solid #438cff;background:#14264a;
- color:white;border-radius:14px;padding:17px 25px;
- font-size:16px;margin:8px;width:100%;
+
+header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
-button:active{background:#315ca0}
-#output{
- width:100%;min-height:100px;padding:20px;
- border:1px solid #253c62;border-radius:15px;
- background:#0d1425;color:#d9eaff;
- line-height:1.5;margin-top:20px;
+
+.logo {
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: 5px;
+  background: linear-gradient(90deg, #54caff, #b36aff);
+  -webkit-background-clip: text;
+  color: transparent;
 }
-footer{color:#536782;font-size:12px;margin:30px}
+
+.status {
+  font-size: 11px;
+  color: #9b8fc7;
+  letter-spacing: 2px;
+}
+
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  text-align: center;
+}
+
+.orb {
+  position: relative;
+  width: min(75vw, 290px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, #b7eaff 0%, transparent 13%),
+    radial-gradient(ellipse at 35% 35%, #57c9ff 0%, transparent 35%),
+    radial-gradient(ellipse at 65% 65%, #9b43ff 0%, transparent 45%),
+    radial-gradient(circle at 50% 50%, #2537b8, #111044 70%);
+  box-shadow:
+    0 0 35px #367bff88,
+    0 0 85px #803cff66,
+    inset -15px -20px 40px #07072a;
+  animation: float 5s ease-in-out infinite, pulse 3s ease-in-out infinite;
+}
+
+.orb::before,
+.orb::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  border-radius: 45% 55% 60% 40%;
+  border: 2px solid #8c62ff88;
+  filter: blur(2px);
+  animation: rotate 9s linear infinite;
+}
+
+.orb::after {
+  inset: 12px;
+  border-color: #50caff99;
+  animation-direction: reverse;
+  animation-duration: 7s;
+}
+
+@keyframes float {
+  50% { transform: translateY(-13px) scale(1.03); }
+}
+
+@keyframes pulse {
+  50% { box-shadow: 0 0 65px #367bffbb, 0 0 110px #803cff99; }
+}
+
+@keyframes rotate {
+  to { transform: rotate(360deg); }
+}
+
+h1 {
+  margin: 42px 0 8px;
+  font-size: 31px;
+  letter-spacing: 8px;
+}
+
+.subtitle {
+  color: #9b96c5;
+  font-size: 12px;
+  letter-spacing: 3px;
+}
+
+#message {
+  margin-top: 25px;
+  color: #c6baff;
+  min-height: 24px;
+  font-size: 14px;
+}
+
+button {
+  width: 100%;
+  max-width: 320px;
+  padding: 17px;
+  margin-top: 13px;
+  border: 1px solid #7770e9;
+  border-radius: 15px;
+  color: white;
+  background: linear-gradient(110deg, #263d91, #632b9d);
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: #17152d;
+  border-color: #39345e;
+}
+
+footer {
+  color: #686486;
+  font-size: 10px;
+  letter-spacing: 2px;
+  padding-top: 25px;
+}
 </style>
 </head>
-<body>
-<header>N E X U S</header>
-<main>
- <div class="core"></div>
- <div class="status" id="status">SYSTEM ONLINE</div>
- <button onclick="listen()">🎙 ГОЛОСОВОЕ УПРАВЛЕНИЕ</button>
- <button onclick="respond()">АКТИВИРОВАТЬ NEXUS</button>
- <div id="output">Привет. Я NEXUS. Готов к работе.</div>
-</main>
-<footer>NEXUS AI • VERSION 0.1</footer>
-<script>
-const output=document.getElementById("output");
-const status=document.getElementById("status");
 
-function respond(){
- output.textContent="NEXUS активирован. Чем могу помочь?";
- status.textContent="NEXUS ACTIVE";
+<body>
+<div class="app">
+
+<header>
+  <div class="logo">NEXUS</div>
+  <div class="status">● SYSTEM READY</div>
+</header>
+
+<main>
+  <div class="orb"></div>
+
+  <h1>NEXUS</h1>
+  <div class="subtitle">YOUR PERSONAL AI</div>
+
+  <div id="message">Я готов к активации</div>
+
+  <button onclick="activate()">АКТИВИРОВАТЬ NEXUS</button>
+  <button class="secondary" onclick="listen()">ГОЛОСОВОЕ УПРАВЛЕНИЕ</button>
+</main>
+
+<footer>LIQUID CORE · VERSION 2.0</footer>
+
+</div>
+
+<script>
+function activate() {
+  document.getElementById("message").textContent =
+    "Ядро NEXUS активировано";
 }
 
-function listen(){
- const Speech=window.SpeechRecognition||
- window.webkitSpeechRecognition;
- if(!Speech){
-  output.textContent="Распознавание речи не поддерживается этим браузером.";
-  return;
- }
- const recognition=new Speech();
- recognition.lang="ru-RU";
- recognition.onstart=()=>{
-  status.textContent="LISTENING...";
-  output.textContent="Слушаю тебя...";
- };
- recognition.onresult=(event)=>{
-  const text=event.results[0][0].transcript;
-  output.textContent="Ты сказал: "+text;
-  status.textContent="SYSTEM ONLINE";
- };
- recognition.onerror=()=>{
-  output.textContent="Не удалось распознать речь. Проверь разрешение микрофона.";
-  status.textContent="SYSTEM ONLINE";
- };
- recognition.onend=()=>status.textContent="SYSTEM ONLINE";
- recognition.start();
+function listen() {
+  const Speech = window.SpeechRecognition ||
+                 window.webkitSpeechRecognition;
+
+  if (!Speech) {
+    document.getElementById("message").textContent =
+      "Распознавание речи не поддерживается этим браузером";
+    return;
+  }
+
+  const recognition = new Speech();
+  recognition.lang = "ru-RU";
+
+  document.getElementById("message").textContent =
+    "Слушаю тебя...";
+
+  recognition.onresult = function(event) {
+    document.getElementById("message").textContent =
+      event.results[0][0].transcript;
+  };
+
+  recognition.onerror = function() {
+    document.getElementById("message").textContent =
+      "Не удалось распознать речь";
+  };
+
+  recognition.start();
 }
 </script>
+
 </body>
 </html>
