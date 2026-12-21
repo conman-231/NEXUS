@@ -4,336 +4,169 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080817">
 <title>NEXUS AI</title>
-
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: radial-gradient(ellipse at 50% 40%, #17133b, #09091b 55%, #05050c);
-  color: white;
-  font-family: Arial, sans-serif;
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;background:radial-gradient(ellipse at center,#17113d 0%,#080817 65%,#03030a 100%);
+ color:white;font-family:Arial,sans-serif;display:flex;justify-content:center;align-items:center;
 }
-
-.app {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 30px 22px;
+.app{width:100%;max-width:520px;padding:25px;text-align:center}
+h1{letter-spacing:9px;font-size:34px;margin:12px 0;color:#d9d5ff}
+.status{font-size:13px;color:#aaa;margin-bottom:20px}
+.core{
+ width:190px;height:190px;margin:28px auto;border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,#fff 0%,#b7a5ff 7%,#7952ff 24%,#3120a0 48%,#080817 72%);
+ box-shadow:0 0 35px #754cff,0 0 80px #4224c9, inset 0 0 25px #c8baff;
+ animation:pulse 3s ease-in-out infinite;
 }
-
-header {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+@keyframes pulse{50%{transform:scale(1.08);filter:hue-rotate(20deg);box-shadow:0 0 65px #9a5cff,0 0 110px #4224c9}}
+button{
+ width:100%;padding:17px;margin:8px 0;border:1px solid #8062ff;border-radius:13px;
+ color:white;background:linear-gradient(100deg,#28145f,#4322a0);font-size:15px;font-weight:bold;
 }
-
-.logo {
-  font-size: 27px;
-  font-weight: bold;
-  letter-spacing: 5px;
-  background: linear-gradient(90deg, #54caff, #b36aff);
-  -webkit-background-clip: text;
-  color: transparent;
+button:active{transform:scale(.98)}
+#answer{
+ margin-top:20px;min-height:65px;padding:15px;border:1px solid #39305f;
+ border-radius:12px;background:#100e24;color:#e1dcff;line-height:1.5;text-align:left;
 }
-
-.status {
-  font-size: 10px;
-  color: #9b8fc7;
-  letter-spacing: 2px;
-}
-
-main {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  text-align: center;
-}
-
-.orb {
-  width: min(75vw, 290px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  position: relative;
-  background:
-    radial-gradient(circle at 35% 30%, #b7eaff, transparent 13%),
-    radial-gradient(ellipse at 35% 35%, #57c9ff, transparent 35%),
-    radial-gradient(ellipse at 65% 65%, #9b43ff, transparent 45%),
-    radial-gradient(circle, #2537b8, #111044 70%);
-  box-shadow: 0 0 35px #367bff88, 0 0 85px #803cff66,
-    inset -15px -20px 40px #07072a;
-  animation: float 5s ease-in-out infinite, pulse 3s infinite;
-}
-
-.orb::before, .orb::after {
-  content: "";
-  position: absolute;
-  inset: -12px;
-  border-radius: 45% 55% 60% 40%;
-  border: 2px solid #8c62ff88;
-  animation: rotate 9s linear infinite;
-}
-
-.orb::after {
-  inset: 12px;
-  border-color: #50caff99;
-  animation-direction: reverse;
-  animation-duration: 7s;
-}
-
-@keyframes float {
-  50% { transform: translateY(-13px) scale(1.03); }
-}
-
-@keyframes pulse {
-  50% { box-shadow: 0 0 65px #367bffbb, 0 0 110px #803cff99; }
-}
-
-@keyframes rotate {
-  to { transform: rotate(360deg); }
-}
-
-h1 {
-  margin: 42px 0 8px;
-  font-size: 31px;
-  letter-spacing: 8px;
-}
-
-.subtitle {
-  color: #9b96c5;
-  font-size: 12px;
-  letter-spacing: 3px;
-}
-
-#message {
-  margin-top: 25px;
-  color: #c6baff;
-  min-height: 48px;
-  font-size: 14px;
-  line-height: 1.5;
-  max-width: 340px;
-}
-
-button {
-  width: 100%;
-  max-width: 320px;
-  padding: 17px;
-  margin-top: 13px;
-  border: 1px solid #7770e9;
-  border-radius: 15px;
-  color: white;
-  background: linear-gradient(110deg, #263d91, #632b9d);
-  font-size: 13px;
-  font-weight: bold;
-  letter-spacing: 1px;
-  cursor: pointer;
-}
-
-button.secondary {
-  background: #17152d;
-  border-color: #39345e;
-}
-
-button:disabled {
-  opacity: 0.6;
-}
-
-footer {
-  color: #686486;
-  font-size: 10px;
-  letter-spacing: 2px;
-  padding-top: 25px;
-}
+#input{width:100%;padding:14px;border-radius:10px;border:1px solid #55448e;background:#100e24;color:white;margin-top:15px;font-size:16px}
+.small{font-size:11px;color:#777;margin-top:20px}
 </style>
 </head>
-
 <body>
 <div class="app">
+<h1>NEXUS</h1>
+<div class="status" id="status">СИСТЕМА ГОТОВА</div>
+<div class="core"></div>
 
-<header>
-  <div class="logo">NEXUS</div>
-  <div class="status">● SYSTEM READY</div>
-</header>
+<button id="activate">АКТИВИРОВАТЬ NEXUS</button>
+<button id="voice">ГОЛОСОВОЕ УПРАВЛЕНИЕ</button>
 
-<main>
-  <div class="orb"></div>
-  <h1>NEXUS</h1>
-  <div class="subtitle">YOUR PERSONAL AI</div>
+<input id="input" placeholder="Напиши сообщение NEXUS...">
+<button id="send">ОТПРАВИТЬ</button>
 
-  <div id="message">Я готов к активации</div>
-
-  <button id="activateButton">АКТИВИРОВАТЬ NEXUS</button>
-  <button class="secondary" id="listenButton">ГОЛОСОВОЕ УПРАВЛЕНИЕ</button>
-</main>
-
-<footer>LIQUID CORE · VERSION 2.2</footer>
+<div id="answer">Привет! Я NEXUS. Готов к общению.</div>
+<div class="small">NEXUS AI • PERSONAL ASSISTANT</div>
 </div>
 
 <script>
-"use strict";
+const API = "https://nexus-brainab0a.kolyxolodow.workers.dev";
 
-const message = document.getElementById("message");
-const activateButton = document.getElementById("activateButton");
-const listenButton = document.getElementById("listenButton");
+const statusBox = document.getElementById("status");
+const answerBox = document.getElementById("answer");
+const input = document.getElementById("input");
 
-const SpeechRecognition =
-  window.SpeechRecognition || window.webkitSpeechRecognition;
+let history = [];
+let busy = false;
 
-let recognition = null;
-let listening = false;
-
-function getRussianVoice() {
-  const voices = window.speechSynthesis.getVoices();
-
-  return voices.find(v =>
-    v.lang.toLowerCase().startsWith("ru") &&
-    /female|жен/i.test(v.name)
-  ) || voices.find(v =>
-    v.lang.toLowerCase().startsWith("ru")
-  );
+function speak(text){
+ if(!("speechSynthesis" in window)) return;
+ speechSynthesis.cancel();
+ const utterance = new SpeechSynthesisUtterance(text);
+ utterance.lang = "ru-RU";
+ utterance.rate = 1;
+ utterance.pitch = 1.05;
+ const voices = speechSynthesis.getVoices();
+ const voice = voices.find(v => v.lang.toLowerCase().startsWith("ru") && /female|жен/i.test(v.name))
+ || voices.find(v => v.lang.toLowerCase().startsWith("ru"));
+ if(voice) utterance.voice = voice;
+ speechSynthesis.speak(utterance);
 }
 
-function speak(text) {
-  if (!("speechSynthesis" in window)) {
-    message.textContent = "Голосовой движок недоступен";
-    return;
-  }
+async function askNexus(message){
+ if(busy) return;
+ message = message.trim();
+ if(!message) return;
 
-  window.speechSynthesis.cancel();
+ busy = true;
+ statusBox.textContent = "NEXUS ДУМАЕТ...";
+ answerBox.textContent = "Обрабатываю сообщение...";
 
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "ru-RU";
-  utterance.rate = 0.95;
-  utterance.pitch = 1.08;
-  utterance.volume = 1;
+ try{
+  const response = await fetch(API,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({message,history})
+  });
 
-  const voice = getRussianVoice();
-  if (voice) utterance.voice = voice;
+  const data = await response.json();
+  if(!response.ok) throw new Error(data.details || data.error || "Ошибка сервера");
+  if(!data.reply) throw new Error("AI не вернул ответ");
 
-  window.speechSynthesis.speak(utterance);
+  const reply = String(data.reply);
+  history.push({role:"user",content:message});
+  history.push({role:"assistant",content:reply});
+  history = history.slice(-8);
+
+  answerBox.textContent = reply;
+  statusBox.textContent = "NEXUS НА СВЯЗИ";
+  speak(reply);
+ }catch(error){
+  answerBox.textContent = "Не удалось получить ответ: " + error.message;
+  statusBox.textContent = "ОШИБКА ПОДКЛЮЧЕНИЯ";
+ }finally{
+  busy = false;
+ }
 }
 
-function activate() {
-  const text = "Привет! Я NEXUS. Я готов к работе.";
-  message.textContent = text;
-  speak(text);
-}
+document.getElementById("activate").addEventListener("click",()=>{
+ statusBox.textContent = "NEXUS АКТИВИРОВАН";
+ speak("Привет! Я NEXUS. Я готов к работе.");
+});
 
-function listen() {
-  if (!SpeechRecognition) {
-    message.textContent =
-      "Этот браузер не поддерживает распознавание речи.";
-    return;
-  }
+document.getElementById("send").addEventListener("click",()=>{
+ const message = input.value.trim();
+ if(message){
+  input.value = "";
+  askNexus(message);
+ }
+});
 
-  if (listening) {
-    if (recognition) recognition.stop();
-    return;
-  }
+input.addEventListener("keydown",e=>{
+ if(e.key === "Enter") document.getElementById("send").click();
+});
 
-  recognition = new SpeechRecognition();
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const voiceButton = document.getElementById("voice");
 
-  recognition.lang = "ru-RU";
-  recognition.continuous = false;
-  recognition.interimResults = true;
-  recognition.maxAlternatives = 3;
+voiceButton.addEventListener("click",()=>{
+ if(!SpeechRecognition){
+  answerBox.textContent = "Распознавание речи не поддерживается этим браузером.";
+  return;
+ }
 
-  listening = true;
-  listenButton.textContent = "ОСТАНОВИТЬ";
-  message.textContent = "Запускаю микрофон...";
+ const recognition = new SpeechRecognition();
+ recognition.lang = "ru-RU";
+ recognition.continuous = false;
+ recognition.interimResults = false;
 
-  recognition.onstart = function() {
-    message.textContent = "Слушаю тебя... Говори.";
-  };
+ statusBox.textContent = "СЛУШАЮ ТЕБЯ...";
+ voiceButton.textContent = "СЛУШАЮ...";
 
-  recognition.onaudiostart = function() {
-    message.textContent = "Микрофон активен. Я слушаю...";
-  };
+ recognition.onresult = event=>{
+  const message = event.results[0][0].transcript;
+  answerBox.textContent = "Ты: " + message;
+  askNexus(message);
+ };
 
-  recognition.onspeechstart = function() {
-    message.textContent = "Распознаю твою речь...";
-  };
+ recognition.onerror = event=>{
+  answerBox.textContent = "Ошибка микрофона: " + event.error;
+  statusBox.textContent = "ГОЛОСОВОЙ РЕЖИМ";
+ };
 
-  recognition.onresult = function(event) {
-    let finalText = "";
-    let interimText = "";
+ recognition.onend = ()=>{
+  voiceButton.textContent = "ГОЛОСОВОЕ УПРАВЛЕНИЕ";
+  if(!busy && statusBox.textContent === "СЛУШАЮ ТЕБЯ...")
+   statusBox.textContent = "СИСТЕМА ГОТОВА";
+ };
 
-    for (let i = event.resultIndex; i < event.results.length; i++) {
-      const result = event.results[i];
-      if (result.isFinal) {
-        finalText += result[0].transcript;
-      } else {
-        interimText += result[0].transcript;
-      }
-    }
-
-    if (finalText.trim()) {
-      message.textContent = "Я услышал: " + finalText.trim();
-      speak("Я услышал: " + finalText.trim());
-    } else if (interimText.trim()) {
-      message.textContent = "Слышу: " + interimText.trim();
-    }
-  };
-
-  recognition.onnomatch = function() {
-    message.textContent = "Не удалось разобрать слова. Попробуй ещё раз.";
-  };
-
-  recognition.onerror = function(event) {
-    const errors = {
-      "not-allowed": "Нет доступа к микрофону. Проверь разрешения Chrome.",
-      "no-speech": "Я не услышал речь. Говори немного громче.",
-      "network": "Ошибка сетевого распознавания речи. Проверь интернет.",
-      "audio-capture": "Не удалось получить звук с микрофона.",
-      "service-not-allowed": "Служба распознавания речи недоступна.",
-      "aborted": "Прослушивание остановлено."
-    };
-
-    message.textContent =
-      errors[event.error] || "Ошибка распознавания: " + event.error;
-  };
-
-  recognition.onend = function() {
-    listening = false;
-    listenButton.textContent = "ГОЛОСОВОЕ УПРАВЛЕНИЕ";
-
-    if (
-      message.textContent === "Слушаю тебя... Говори." ||
-      message.textContent === "Микрофон активен. Я слушаю..." ||
-      message.textContent === "Распознаю твою речь..."
-    ) {
-      message.textContent = "Речь не распознана. Попробуй ещё раз.";
-    }
-
-    recognition = null;
-  };
-
-  try {
-    recognition.start();
-  } catch (error) {
-    listening = false;
-    listenButton.textContent = "ГОЛОСОВОЕ УПРАВЛЕНИЕ";
-    message.textContent = "Не удалось запустить микрофон. Попробуй ещё раз.";
-  }
-}
-
-activateButton.addEventListener("click", activate);
-listenButton.addEventListener("click", listen);
-
-if ("speechSynthesis" in window) {
-  window.speechSynthesis.getVoices();
-  window.speechSynthesis.onvoiceschanged = function() {
-    window.speechSynthesis.getVoices();
-  };
-}
+ try{recognition.start();}
+ catch(error){
+  voiceButton.textContent = "ГОЛОСОВОЕ УПРАВЛЕНИЕ";
+  statusBox.textContent = "НЕ УДАЛОСЬ ЗАПУСТИТЬ МИКРОФОН";
+ }
+});
 </script>
 </body>
 </html>
