@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -7,17 +8,14 @@
 <title>NEXUS AI</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background: radial-gradient(ellipse at 50% 40%, #17133b 0%, #09091b 48%, #05050c 100%);
+  background: radial-gradient(ellipse at 50% 40%, #17133b, #09091b 55%, #05050c);
   color: white;
   font-family: Arial, sans-serif;
-  overflow-x: hidden;
 }
 
 .app {
@@ -25,7 +23,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 35px 22px;
+  padding: 30px 22px;
 }
 
 header {
@@ -37,7 +35,7 @@ header {
 
 .logo {
   font-size: 27px;
-  font-weight: 800;
+  font-weight: bold;
   letter-spacing: 5px;
   background: linear-gradient(90deg, #54caff, #b36aff);
   -webkit-background-clip: text;
@@ -45,7 +43,7 @@ header {
 }
 
 .status {
-  font-size: 11px;
+  font-size: 10px;
   color: #9b8fc7;
   letter-spacing: 2px;
 }
@@ -61,30 +59,26 @@ main {
 }
 
 .orb {
-  position: relative;
   width: min(75vw, 290px);
   aspect-ratio: 1;
   border-radius: 50%;
+  position: relative;
   background:
-    radial-gradient(circle at 35% 30%, #b7eaff 0%, transparent 13%),
-    radial-gradient(ellipse at 35% 35%, #57c9ff 0%, transparent 35%),
-    radial-gradient(ellipse at 65% 65%, #9b43ff 0%, transparent 45%),
-    radial-gradient(circle at 50% 50%, #2537b8, #111044 70%);
-  box-shadow:
-    0 0 35px #367bff88,
-    0 0 85px #803cff66,
+    radial-gradient(circle at 35% 30%, #b7eaff, transparent 13%),
+    radial-gradient(ellipse at 35% 35%, #57c9ff, transparent 35%),
+    radial-gradient(ellipse at 65% 65%, #9b43ff, transparent 45%),
+    radial-gradient(circle, #2537b8, #111044 70%);
+  box-shadow: 0 0 35px #367bff88, 0 0 85px #803cff66,
     inset -15px -20px 40px #07072a;
-  animation: float 5s ease-in-out infinite, pulse 3s ease-in-out infinite;
+  animation: float 5s ease-in-out infinite, pulse 3s infinite;
 }
 
-.orb::before,
-.orb::after {
+.orb::before, .orb::after {
   content: "";
   position: absolute;
   inset: -12px;
   border-radius: 45% 55% 60% 40%;
   border: 2px solid #8c62ff88;
-  filter: blur(2px);
   animation: rotate 9s linear infinite;
 }
 
@@ -122,8 +116,9 @@ h1 {
 #message {
   margin-top: 25px;
   color: #c6baff;
-  min-height: 24px;
+  min-height: 40px;
   font-size: 14px;
+  line-height: 1.5;
 }
 
 button {
@@ -144,6 +139,10 @@ button {
 button.secondary {
   background: #17152d;
   border-color: #39345e;
+}
+
+button:active {
+  transform: scale(0.98);
 }
 
 footer {
@@ -171,54 +170,99 @@ footer {
 
   <div id="message">Я готов к активации</div>
 
-  <button onclick="activate()">АКТИВИРОВАТЬ NEXUS</button>
-  <button class="secondary" onclick="listen()">ГОЛОСОВОЕ УПРАВЛЕНИЕ</button>
+  <button id="activateButton">АКТИВИРОВАТЬ NEXUS</button>
+  <button class="secondary" id="listenButton">ГОЛОСОВОЕ УПРАВЛЕНИЕ</button>
 </main>
 
-<footer>LIQUID CORE · VERSION 2.0</footer>
-
+<footer>LIQUID CORE · VERSION 2.1</footer>
 </div>
 
 <script>
- activate() {
-  document.getElementById("message").textContent =
-    "Ядро NEXUS активировано";
- }
+"use strict";
 
-function listen() {
-  const Speech = window.SpeechRecognition ||
-                 window.webkitSpeechRecognition;
+const message = document.getElementById("message");
+const activateButton = document.getElementById("activateButton");
+const listenButton = document.getElementById("listenButton");
 
-  if (!Speech) {
-    document.getElementById("message").textContent =
-      "Распознавание речи не поддерживается этим браузером";
+function speak(text) {
+  if (!("speechSynthesis" in window)) {
+    message.textContent = "Озвучивание не поддерживается браузером";
     return;
   }
 
-  const recognition = new Speech();
-  recognition.lang = "ru-RU";
+  window.speechSynthesis.cancel();
 
-  document.getElementById("message").textContent =
-    "Слушаю тебя...";
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "ru-RU";
+  utterance.rate = 0.95;
+  utterance.pitch = 1.08;
+  utterance.volume = 1;
+
+  const voices = window.speechSynthesis.getVoices();
+  const russianVoice = voices.find(voice =>
+    voice.lang.toLowerCase().startsWith("ru")
+  );
+
+  if (russianVoice) {
+    utterance.voice = russianVoice;
+  }
+
+  window.speechSynthesis.speak(utterance);
+}
+
+function activate() {
+  const text = "Привет! Я NEXUS. Я готов к работе.";
+  message.textContent = text;
+  speak(text);
+}
+
+function listen() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    message.textContent =
+      "Распознавание речи не поддерживается. Попробуй Chrome.";
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "ru-RU";
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  message.textContent = "Слушаю тебя...";
 
   recognition.onresult = function(event) {
-    document.getElementById("message").textContent =
-      event.results[0][0].transcript;
+    const transcript = event.results[0][0].transcript;
+    message.textContent = "Я услышал: " + transcript;
+    speak("Я услышал: " + transcript);
   };
 
-  recognition.onerror = function() {
-    document.getElementById("message").textContent =
-      "Не удалось распознать речь";
+  recognition.onerror = function(event) {
+    message.textContent =
+      event.error === "not-allowed"
+        ? "Разреши доступ к микрофону в браузере."
+        : "Не удалось распознать речь. Попробуй ещё раз.";
   };
 
-  recognition.start();
+  recognition.onend = function() {
+    if (message.textContent === "Слушаю тебя...") {
+      message.textContent = "Я не услышал речь. Попробуй ещё раз.";
+    }
+  };
+
+  try {
+    recognition.start();
+  } catch (error) {
+    message.textContent = "Не удалось запустить микрофон. Попробуй ещё раз.";
+  }
 }
-</script>  );
-speak(text) {
-  const speech function= new SpeechSynthesisUtterance(text);
-  speech.lang = "ru-RU";
-  speechSynthesis.cancel();
-  speechSynthesis.speak(speech
 
+activateButton.addEventListener("click", activate);
+listenButton.addEventListener("click", listen);
+
+</script>
 </body>
 </html>
